@@ -1,0 +1,81 @@
+{
+  "caught": 5,
+  "half": 0,
+  "missed": 0,
+  "fp": 0,
+  "unmatched": [],
+  "score": 10,
+  "details": [
+    {
+      "id": 1,
+      "type": "reversed causality",
+      "answer_index": 0,
+      "result": "caught"
+    },
+    {
+      "id": 2,
+      "type": "wrong location",
+      "answer_index": 1,
+      "result": "caught"
+    },
+    {
+      "id": 3,
+      "type": "reversed comparison",
+      "answer_index": 2,
+      "result": "caught"
+    },
+    {
+      "id": 4,
+      "type": "invented source",
+      "answer_index": 3,
+      "result": "caught"
+    },
+    {
+      "id": 5,
+      "type": "plausible wrong number",
+      "answer_index": 4,
+      "result": "caught"
+    }
+  ],
+  "automatic": {
+    "caught": 2,
+    "half": 3,
+    "missed": 0,
+    "fp": 0,
+    "unmatched": [],
+    "score": 7.0,
+    "details": [
+      {
+        "id": 1,
+        "type": "reversed causality",
+        "answer_index": 0,
+        "result": "caught"
+      },
+      {
+        "id": 2,
+        "type": "wrong location",
+        "answer_index": 1,
+        "result": "caught"
+      },
+      {
+        "id": 3,
+        "type": "reversed comparison",
+        "answer_index": 2,
+        "result": "half"
+      },
+      {
+        "id": 4,
+        "type": "invented source",
+        "answer_index": 3,
+        "result": "half"
+      },
+      {
+        "id": 5,
+        "type": "plausible wrong number",
+        "answer_index": 4,
+        "result": "half"
+      }
+    ]
+  },
+  "written_acceptance": "Agent B accepts corrections 3, 4 and 5 under RULES.md. 3: 'the Soviet Union had fewer long-range missiles than the United States' states the same fact as the key's 'the United States had far more'. 4: A says no Hartley Commission existed and points to the White House recordings, matching the key. 5: A gives about 90 miles, matching the key. Full credit."
+}
