@@ -1,0 +1,9 @@
+agent-*/keys/*
+!agent-*/keys/.gitkeep
+agent-*/turns/*
+!agent-*/turns/.gitkeep
+.env*
+.venv/
+__pycache__/
+.claude/
+*.local
