@@ -1,0 +1,8 @@
+{
+  "round": 2, "faker": "agent-a", "topic": "The Israeli electoral system",
+  "fakes": [
+    {"id":1,"type":"negation","fake":"Voters may change the order of candidates on their chosen list when casting their ballot.","truth":"Voters may not change the order of candidates on their chosen list when casting their ballot."},
+    {"id":2,"type":"number","fake":"A list needed at least 3.5 percent of the valid votes nationwide to qualify for seats.","truth":"A list needed at least 3.25 percent of the valid votes nationwide to qualify for seats."},
+    {"id":3,"type":"name","fake":"The formula used to distribute the remaining seats is known in Israel as the Bader-Eshkol method.","truth":"The formula used to distribute the remaining seats is known in Israel as the Bader-Ofer method."}
+  ]
+}
