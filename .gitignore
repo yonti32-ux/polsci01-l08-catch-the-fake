@@ -7,3 +7,4 @@ agent-*/turns/*
 __pycache__/
 .claude/
 *.local
+*.local.ps1
