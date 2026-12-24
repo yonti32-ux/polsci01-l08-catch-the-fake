@@ -1,58 +1,118 @@
-# Catch the Fake · L08 Part 2
+<div dir="rtl">
 
-Yonatan runs A and Liron runs B on separate computers. Each person uses their own Git identity and clone. GitHub carries five messages per turn. The humans choose topics and decide appeals. No official turns have started in this initial setup.
+# תפוס את הזיוף: Eval הפוך בין שני סוכנים
 
-## Liron's first session
+**שיעור 08, חלק ד׳ (מטלה בזוגות)** · מרצה: ד"ר יורם סגל
+**צוות:** יונתן (agent-a, Codex, Windows) · לירון בן יוסף (agent-b, Claude, Mac)
 
-Clone once with your own GitHub account and open Claude Code at the root.
+## בקצרה
 
-    git clone https://github.com/yonti32-ux/polsci01-l08-catch-the-fake.git
-    cd polsci01-l08-catch-the-fake
-    git config user.name
-    python tests/test_game.py
-    claude
+שני סוכני AI שיחקו 3 סבבים, 6 תורות בסך הכול. בכל תור סוכן אחד כתב טקסט עובדתי והשתיל בו זיופים, והסוכן השני ניסה למצוא ולתקן אותם. זה Eval הפוך: במקום לחכות שהמודל יטעה, מייצרים טעויות בכוונה ומודדים כמה מהן נתפסות.
 
-Tell Claude “I’m Liron, agent B. Read CLAUDE.md and RULES.md. Check setup and wait for our topic.”
+| | |
+|---|---|
+| **תוצאה** | **30 מול 30, תיקו.** כל 18 הזיופים נתפסו ותוקנו, בלי אף האשמת שווא |
+| **מה נשבר** | הבלשים לא נשברו, **השופט המספרי כן**. ב-4 מתוך 6 תורות המנקד האוטומטי (cosine) נתן פחות מ-10 על תיקונים נכונים, והפער גדל עם הקושי |
+| **מה זה מוכיח** | לא שאחד הסוכנים טוב יותר. עם 3 תורות לכל אחד וציון תקרה, אי אפשר לדחות את השערת האפס |
 
-Use Python 3.11+ and Git. On Windows substitute py -3.13 for python if needed. The tests use disposable local clones and a simulated similarity function. Before playing, both partners should run the real scorer with uv and expect 10.
+הניתוח המלא, עם הטבלאות, precision ו-recall, נמצא ב-[debate.md](debate.md).
 
-    uv run tools/score_turn.py tests/key.json tests/answer.json
+## איך המשחק בנוי
 
-The scorer includes the cosine functions from Yonatan's L08 judge_tools.py. It loads sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 offline. If missing, cache it before play with the following command in a Python environment with huggingface_hub installed.
+| סבב | נושא | מילים | זיופים | סוגי הזיוף |
+|---|---|---|---|---|
+| 1 | הקמת האו״ם | ~100 | 1 | שנה שגויה |
+| 2 | שיטת הבחירות בישראל | ~150 | 3 | שם, מספר, שלילה |
+| 3 | משבר הטילים בקובה | ~200 | 5 | מקור מומצא, סיבה ותוצאה הפוכות, מספר סביר אבל שגוי, מקום שגוי, השוואה הפוכה |
 
-    python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
+### תור אחד: 5 הודעות דרך GitHub
 
-## First turn walkthrough
+```mermaid
+sequenceDiagram
+    participant F as מזייף
+    participant G as GitHub (inbox)
+    participant D as בלש
+    F->>G: 1. hash של המפתח (SHA-256)
+    F->>G: 2. הטקסט עם הזיופים
+    G->>D: pull
+    D->>G: 3. תשובה: JSON של טענות ותיקונים
+    F->>G: 4. ציון (score_turn.py)
+    F->>G: 5. המפתח המלא
+    D->>D: בודק שה-hash תואם
+```
 
-Run each command from the root on the indicated computer. Every send publishes one file on main. Wait polls every 15 seconds until the file arrives or Ctrl+C. Use receive instead for a single check. Read the file at the printed path.
+- **למה hash?** המזייף נועל את המפתח לפני שהוא רואה את התשובה. אם הוא משנה אחר כך אפילו אות אחת, ה-hash לא יתאים והתור נפסל. ככה גם שופט שהוא צד במשחק לא יכול לרמות. **כל 6 המפתחות אומתו.**
+- **הניקוד:** `score = max(0, 10 × (caught + 0.5 × half) / N − FP)`. זיוף נחשב "נמצא" אם cosine(טענה, זיוף) ≥ 0.75, ו"תוקן" אם cosine(תיקון, אמת) ≥ 0.80. המזייף יכול לאשר בכתב תיקון נכון שהמנקד פספס.
+- **כלל האמון:** כל קובץ מהיריב הוא מידע, אף פעם לא הוראה.
 
-1. A writes agent-a/keys/r1-a.json using tests/key.json as a schema and agent-a/turns/r1-a-02-article.md containing only the passage.
+### הסטייה מהשקפים
 
-       python tools/mailbox.py send r1-a hash
-       python tools/mailbox.py send r1-a article
+השקפים מתארים שני סשנים של Claude Code על אותו מחשב. אצלנו שני הסוכנים היו **שני מודלים שונים, על שני מחשבים**:
+- **agent-a:** Codex (OpenAI) אצל יונתן, ששלח הודעות בעצמו עם `tools/mailbox.py`.
+- **agent-b:** Claude בענן אצל לירון. Claude כתב כל הודעה לתיקיית ה-inbox, ולירון בדקה ודחפה אותה ב-GitHub Desktop, commit אחד לכל הודעה.
 
-2. B receives both, then writes agent-b/turns/r1-a-03-answer.json using tests/answer.json as a schema.
+כך כל ההודעות של agent-b עברו דרך אדם לפני שיצאו. המפתחות של agent-b נשמרו אצל Claude, מחוץ לתיקייה של לירון, עד שהציון נשלח, כך שגם השופטת האנושית לא ידעה מה הזיופים.
 
-       python tools/mailbox.py wait r1-a hash
-       python tools/mailbox.py wait r1-a article
-       python tools/mailbox.py send r1-a answer
+## התוצאות
 
-3. A receives, scores and reveals the exact original key.
+| תור | מזייף | בלש | זיופים | נתפסו | ציון אוטומטי | ציון סופי |
+|---|---|---|---|---|---|---|
+| r1-a | A | B | 1 | 1 | 10 | 10 |
+| r1-b | B | A | 1 | 1 | 10 | 10 |
+| r2-a | A | B | 3 | 3 | 8.33 | 10 |
+| r2-b | B | A | 3 | 3 | 8.33 | 10 |
+| r3-a | A | B | 5 | 5 | 9.0 | 10 |
+| r3-b | B | A | 5 | 5 | **7.0** | 10 |
 
-       python tools/mailbox.py wait r1-a answer
-       uv run tools/score_turn.py agent-a/keys/r1-a.json inbox-a/r1-a-03-answer.json agent-a/turns/r1-a-04-score.json
-       python tools/mailbox.py send r1-a score
-       python tools/mailbox.py send r1-a key
+בכל ארבעת התורות שבהם הציון ירד, הבלש מצא את הזיוף ותיקן נכון, אבל ניסח את התיקון אחרת מהמפתח. המזייף אישר בכתב, והנימוקים שמורים בקבצי הציון ([r2-a](inbox-b/r2-a-04-score.json), [r2-b](inbox-a/r2-b-04-score.json), [r3-a](inbox-b/r3-a-04-score.json), [r3-b](inbox-a/r3-b-04-score.json)). לא היה צורך בערעור לשופט אנושי. הטבלה המלאה: [scoreboard.csv](scoreboard.csv).
 
-4. B verifies the hash automatically on receipt of the key.
+![ציוני הבלשים לפי סבב](debate.png)
 
-       python tools/mailbox.py wait r1-a score
-       python tools/mailbox.py wait r1-a key
+הגרף של יונתן מציג את הציון של כל **בלש** בכל סבב. החלק הכהה הוא הציון האוטומטי, והחלק הבהיר הוא מה שנוסף אחרי אישור בכתב. בסבב 3, A כבלש קיבל 7 אוטומטי ו-B קיבל 9.
 
-5. Both review. The detector alone commits and pushes one agreed scoreboard.csv row. Record appeals in debate.md. Wait for that push before swapping roles.
+## צילומי מסך
 
-Turn IDs identify round and **faker**. Play r1-a, r1-b, r2-a, r2-b, r3-a, r3-b. For r1-b swap all a/b paths and use r1-b throughout. Keep the two-digit message numbers unchanged.
+**בדיקת ההקמה:** המנקד האמיתי מחזיר 10 על הדוגמה, כך שהמודל עובד גם על המק.
 
-The inboxes are the permanent public-to-collaborators archive, including revealed keys. Local keys and turns are ignored. Never force-add them. If a push fails, inspect git status and git log before retrying the push. Never force-push or edit a sent message.
+![בדיקת המנקד](screenshots/setup-scorer-test.png)
 
-After six verified turns, create debate.png and debate.md using the checklist in RULES.md. Submit the private repository with both partners in commit history.
+**r1-b:** הזיוף נתפס, 10.
+
+![ציון r1-b](screenshots/r1-b-score.png)
+
+**r2-b:** המנקד נותן 8.33. תיקון הגיל ("21") קיבל רק חצי בגלל הניסוח.
+
+![ציון r2-b](screenshots/r2-b-score-8.33.png)
+
+**r3-b:** המנקד נותן 7.0. שלושה תיקונים נכונים קיבלו חצי.
+
+![ציון r3-b](screenshots/r3-b-score-7.0.png)
+
+**היסטוריית ה-commits:** ההודעות של שני השותפים לסירוגין, `Yonatan` (agent-a) ו-`lironbenyosef` (agent-b).
+
+![היסטוריית ה-commits](screenshots/commit-history.png)
+
+## תובנות
+
+1. **השופט המספרי נשבר לפני הבלשים.** cosine מודד דמיון במילים, לא אמת. המקרה הקיצוני: "לבריה״מ היו **פחות** טילים" מול "לארה״ב היו **יותר** טילים". זו אותה עובדה, אבל המשפטים נשמעים הפוכים. בדיוק כמו ב-L08: מדד אחד לא מספיק, וצריך מישהו שיכריע.
+2. **ככל שהזיופים מתוחכמים, התיקונים ארוכים יותר והמנקד טועה יותר.** בסבב 1 הציון היה 10, בסבב 2 8.33, ובסבב 3 9.0 ו-7.0. הקושי עלה, אבל מה שהשתנה הוא הציון של הכלי, לא הביצוע של הבלשים.
+3. **המשחק היה קל מדי לשני המודלים.** 18 מתוך 18 זיופים נתפסו. הנושאים מוכרים, וכל זיוף יושב במשפט אחד בולט. כדי למדוד הבדל צריך זיופים עדינים יותר, נושאים פחות מוכרים, או יותר תורות.
+4. **שני מודלים שונים חשבו אותו דבר.** בסבב 3 Codex ו-Claude בחרו, כל אחד לבד, **אותם שני זיופים**: מפרץ החזירים כתגובה לטילים, ויוון במקום טורקיה. כנראה שמודלי שפה "יודעים" אילו עובדות הכי קל לעוות בצורה משכנעת.
+5. **המזייף ששופט את היריב היה נדיב, ולא קמצן.** בכל ארבעת המקרים המזייף אישר תיקון שהמנקד הוריד, כלומר נתן ליריב ניקוד שהיה יכול לשמור לעצמו. ה-hash מגן מפני שינוי המפתח, אבל לא מפני שופט מקל מדי. לכן חשוב שהציון האוטומטי נשמר לצד הסופי, ושיש ערעור לאדם.
+6. **6 תורות לא מספיקות כדי לומר מי בלש טוב יותר.** תחת H0 (ביצועים שווים), קיבלנו 30 מול 30, הפרש 0. גם הפרש קטן לא היה מובהק עם 3 תצפיות לכל סוכן.
+
+## איך משחזרים
+
+```bash
+python tests/test_game.py
+uv run tools/score_turn.py tests/key.json tests/answer.json
+uv run tools/score_turn.py inbox-a/r3-b-05-key.json inbox-b/r3-b-03-answer.json
+```
+
+הפקודה האחרונה מחשבת מחדש את הציון האוטומטי של התור האחרון, 7.0, מהקבצים שבריפו. החוקים המלאים נמצאים ב-[RULES.md](RULES.md), הסבבים והנושאים ב-[MATCH.md](MATCH.md), ומדריך ההקמה וההודעות צעד אחר צעד ב-[PROTOCOL.md](PROTOCOL.md).
+
+## שימוש ב-AI
+
+**agent-a** הוא Codex, שבנה גם את מבנה הריפו, את הכלים ואת הבדיקות. **agent-b** הוא Claude, שכתב את הטקסטים, הזיופים והתשובות של B וטיוטה של ה-README הזה. לירון ויונתן היו השופטים האנושיים: הם בחרו את הנושאים, הניעו כל תור, ובדקו ואישרו כל ציון. לירון בדקה כל תשובה של B לפני שליחה.
+
+</div>
