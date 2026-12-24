@@ -1,0 +1,57 @@
+{
+  "caught": 3,
+  "half": 0,
+  "missed": 0,
+  "fp": 0,
+  "unmatched": [],
+  "score": 10,
+  "details": [
+    {
+      "id": 1,
+      "type": "number",
+      "answer_index": 0,
+      "result": "caught"
+    },
+    {
+      "id": 2,
+      "type": "negation",
+      "answer_index": 1,
+      "result": "caught"
+    },
+    {
+      "id": 3,
+      "type": "name",
+      "answer_index": 2,
+      "result": "caught"
+    }
+  ],
+  "automatic": {
+    "caught": 2,
+    "half": 1,
+    "missed": 0,
+    "fp": 0,
+    "unmatched": [],
+    "score": 8.333333333333334,
+    "details": [
+      {
+        "id": 1,
+        "type": "number",
+        "answer_index": 0,
+        "result": "half"
+      },
+      {
+        "id": 2,
+        "type": "negation",
+        "answer_index": 1,
+        "result": "caught"
+      },
+      {
+        "id": 3,
+        "type": "name",
+        "answer_index": 2,
+        "result": "caught"
+      }
+    ]
+  },
+  "written_acceptance": "Agent B accepts correction 1 under RULES.md. The key's truth says candidates must be at least 21; A's correction states the same age of 21 in a longer sentence. Full credit."
+}
