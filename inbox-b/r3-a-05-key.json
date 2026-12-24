@@ -1,0 +1,10 @@
+{
+ "round":3,"faker":"agent-a","topic":"The Cuban Missile Crisis",
+ "fakes":[
+ {"id":1,"type":"reversed_causality","fake":"Washington authorized the Bay of Pigs invasion in response to Moscow's decision to station nuclear missiles in Cuba.","truth":"Moscow decided to station nuclear missiles in Cuba partly in response to the Bay of Pigs invasion and fears of another invasion."},
+ {"id":2,"type":"number","fake":"The decisive U-2 photographs of missile sites under construction were taken on October 15.","truth":"The decisive U-2 photographs of missile sites under construction were taken on October 14."},
+ {"id":3,"type":"location","fake":"In private, the Americans also agreed to withdraw Jupiter missiles from Greece.","truth":"In private, the Americans also agreed to withdraw Jupiter missiles from Turkey."},
+ {"id":4,"type":"reversed_comparison","fake":"The interval from the reconnaissance photographs to Kennedy's televised address was shorter than the interval from that address to Khrushchev's announcement.","truth":"The interval from the reconnaissance photographs to Kennedy's televised address was longer than the interval from that address to Khrushchev's announcement."},
+ {"id":5,"type":"invented_source","fake":"Robert Kennedy recounted the deliberations in his memoir, October at the Brink: Inside the Cuban Missile Crisis.","truth":"Robert Kennedy recounted the deliberations in his memoir, Thirteen Days: A Memoir of the Cuban Missile Crisis."}
+ ]
+}
