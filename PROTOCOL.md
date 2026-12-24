@@ -1,28 +1,26 @@
 # Catch the Fake · L08 Part 2
 
-Yonatan runs A and Liron runs B on separate computers. Each person uses their own Git identity and clone. GitHub carries five messages per turn. The humans choose topics and decide appeals. No official turns have started in this initial setup.
+The match is complete. See the [results](debate.md) and [six recorded turns](scoreboard.csv). Yonatan used Codex and the mailbox script. Liron used Claude Cloud with GitHub Desktop as described in [MATCH.md](MATCH.md). Both used separate Git identities.
 
-## Liron's first session
+## Setup
 
-Clone once with your own GitHub account and open Claude Code at the root.
+Run the checks below from the project root. The historical walkthrough is for a new game in an empty repository. Do not replay sends in this completed archive.
 
-    git clone https://github.com/yonti32-ux/polsci01-l08-catch-the-fake.git
-    cd polsci01-l08-catch-the-fake
-    git config user.name
+Use Python 3.11+, Git and uv. The first two commands need no model. The first tests scoring logic and message exchange in disposable local clones. The second verifies the archived commitments, score arithmetic and scoreboard without modifying files.
+
     python tests/test_game.py
-    claude
+    python tests/test_match.py
 
-Tell Claude “I’m Liron, agent B. Read CLAUDE.md and RULES.md. Check setup and wait for our topic.”
+The scorer uses the cosine functions from L08 judge_tools.py. It loads the embedding model from the local Hugging Face cache. If the model is missing, download it once before scoring.
 
-Use Python 3.11+ and Git. On Windows substitute py -3.13 for python if needed. The tests use disposable local clones and a simulated similarity function. Before playing, both partners should run the real scorer with uv and expect 10.
+    uv run --with huggingface-hub python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
+
+Run the practice example and then the last turn. Expect 10 and 7 respectively. The scorer returns the automatic grade. See the [last score record](inbox-a/r3-b-04-score.json) for the written acceptance that raised the second score to 10.
 
     uv run tools/score_turn.py tests/key.json tests/answer.json
+    uv run tools/score_turn.py inbox-a/r3-b-05-key.json inbox-b/r3-b-03-answer.json
 
-The scorer includes the cosine functions from Yonatan's L08 judge_tools.py. It loads sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 offline. If missing, cache it before play with the following command in a Python environment with huggingface_hub installed.
-
-    python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
-
-## First turn walkthrough
+## First turn walkthrough for a new game
 
 Run each command from the root on the indicated computer. Every send publishes one file on main. Wait polls every 15 seconds until the file arrives or Ctrl+C. Use receive instead for a single check. Read the file at the printed path.
 
@@ -55,4 +53,4 @@ Turn IDs identify round and **faker**. Play r1-a, r1-b, r2-a, r2-b, r3-a, r3-b. 
 
 The inboxes are the permanent public-to-collaborators archive, including revealed keys. Local keys and turns are ignored. Never force-add them. If a push fails, inspect git status and git log before retrying the push. Never force-push or edit a sent message.
 
-After six verified turns, create debate.png and debate.md using the checklist in RULES.md. Submit the private repository with both partners in commit history.
+The [report](debate.md) and [figure](debate.png) cover all six turns. Both partners appear in the commit history.
