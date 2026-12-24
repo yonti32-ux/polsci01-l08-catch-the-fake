@@ -8,9 +8,9 @@ Each round uses one new human-selected topic for both turns. Use verifiable publ
 | 2 | 150 | 3 | Name, number, added or removed negation |
 | 3 | 200 | 5 | Invented source, reversed causality, plausible wrong number, wrong location, reversed comparison |
 
-Follow the README sequence. Commit the SHA-256 before the passage. Detect without web access. Score before revealing the key. A mismatched hash invalidates the turn. Humans decide appeals.
+See the roles for [agent-a](agent-a/ROLE.md) and [agent-b](agent-b/ROLE.md). Follow the [message sequence](PROTOCOL.md). Commit the SHA-256 before the passage. Detect without web access. Score before revealing the key. A mismatched hash invalidates the turn. Humans decide appeals.
 
-Claim cosine >= 0.75 identifies a fake. Correction cosine >= 0.80 earns full credit. A written faker acceptance can also grant full correction credit. An identified fake with a missing or wrong correction earns half. A true statement accused in error costs one point.
+Claim cosine >= 0.75 identifies a fake. Correction cosine >= 0.80 earns full credit. Slide 46 also permits written acceptance by the faker. The scoreboard uses the reviewed result. For the submission page’s threshold-only calculation, see the automatic columns in [debate.md](debate.md). An identified fake with a missing or wrong correction earns half. A true statement accused in error costs one point.
 
     score = max(0, 10 * (caught + 0.5 * half) / N - fp)
 

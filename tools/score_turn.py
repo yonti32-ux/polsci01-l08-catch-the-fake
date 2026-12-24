@@ -10,27 +10,14 @@
 # ]
 # ///
 
-# Course cosine functions from L08 judge_tools.py
-from functools import cache
-
-MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-@cache
-def _embedding_model():
-    from sentence_transformers import SentenceTransformer
-
-    return SentenceTransformer(MODEL_ID, local_files_only=True)
-
-
-def cosine_sim(a: str, b: str) -> float:
-    """Return the dot product of the two unit-normalized embeddings."""
-    left, right = _embedding_model().encode(
-        [a, b], normalize_embeddings=True, show_progress_bar=False
-    )
-    return float(left @ right)
-
 import json
 import sys
 from pathlib import Path
+
+if __package__:
+    from .judge_tools import cosine_sim
+else:
+    from judge_tools import cosine_sim
 
 
 def score(key, answers, similarity=cosine_sim):

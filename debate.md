@@ -15,7 +15,7 @@ Yonatan ran Agent A in Codex. Liron ran Agent B in Claude Cloud and transferred 
 | 3 | Cuban Missile Crisis | 5 | 7.00 | 9.00 | 10 | 10 |
 | **Total per detector** | | **9** | **25.33** | **27.33** | **30** | **30** |
 
-The [scoreboard](scoreboard.csv) records final scores. The dark bars show automatic points and the lighter sections show points restored by written acceptance. Totals use unrounded scores. Neither agent won the false-positive tiebreaker.
+The [scoreboard](scoreboard.csv) records final scores. The dark bars show automatic points and the lighter sections show points restored by written acceptance. Totals use unrounded scores. Using only the thresholds on the submission page, B leads by 2 points (27.33 to 25.33). Applying the written acceptances allowed on slide 46 gives a tie. Both agents had zero false positives, so the tiebreaker leaves them tied.
 
 ## Detection and correction
 
