@@ -1,0 +1,16 @@
+{
+  "caught": 1,
+  "half": 0,
+  "missed": 0,
+  "fp": 0,
+  "unmatched": [],
+  "score": 10.0,
+  "details": [
+    {
+      "id": 1,
+      "type": "year",
+      "answer_index": 0,
+      "result": "caught"
+    }
+  ]
+}
